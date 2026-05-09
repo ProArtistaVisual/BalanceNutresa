@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grupo Nutresa S.A. — Dashboard Financiero 2017–2021</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,700;1,300&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy:   #0D1B2A;
+    --navy2:  #1A2E45;
+    --teal:   #0E7C7B;
+    --teal2:  #14A8A7;
+    --gold:   #F4A261;
+    --gold2:  #E76F51;
+    --green:  #2D9D5A;
+    --red:    #E63946;
+    --yellow: #FFB703;
+    --white:  #F0F4F8;
+    --gray:   #8899AA;
+    --panel:  #12263F;
+    --panel2: #1B3558;
+    --accent: #00D4FF;
+    --border: rgba(255,255,255,0.07);
+    --glow:   0 0 24px rgba(14,124,123,0.25);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--navy);
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── BACKGROUND GRID ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── HEADER ── */
+  header {
+    position: relative;
+    z-index: 10;
+    background: linear-gradient(135deg, var(--navy2) 0%, #0a1628 100%);
+    border-bottom: 2px solid var(--teal);
+    padding: 0 2.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 72px;
+    box-shadow: 0 4px 32px rgba(0,0,0,0.4);
+  }
+
+  .logo-block {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .logo-icon {
+    width: 40px; height: 40px;
+    background: linear-gradient(135deg, var(--teal), var(--accent));
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.4rem;
+    color: white;
+    box-shadow: var(--glow);
+  }
+
+  .logo-text h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.5rem;
+    letter-spacing: 0.08em;
+    color: var(--white);
+    line-height: 1;
+  }
+
+  .logo-text p {
+    font-size: 0.7rem;
+    color: var(--gray);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  .header-meta {
+    display: flex;
+    gap: 1.5rem;
+    align-items: center;
+  }
+
+  .badge {
+    background: rgba(14,124,123,0.2);
+    border: 1px solid var(--teal);
+    border-radius: 20px;
+    padding: 4px 14px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--teal2);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .badge.gold { background: rgba(244,162,97,0.15); border-color: var(--gold); color: var(--gold); }
+
+  .source-link {
+    font-size: 0.7rem;
+    color: var(--gray);
+    text-decoration: none;
+    display: flex; align-items: center; gap: 4px;
+    transition: color 0.2s;
+  }
+  .source-link:hover { color: var(--accent); }
+
+  /* ── NAV TABS ── */
+  nav {
+    position: relative;
+    z-index: 10;
+    background: var(--navy2);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    gap: 0;
+    padding: 0 2.5rem;
+    overflow-x: auto;
+  }
+
+  .tab {
+    padding: 14px 24px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--gray);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    white-space: nowrap;
+    user-select: none;
+  }
+
+  .tab:hover { color: var(--white); }
+  .tab.active { color: var(--teal2); border-bottom-color: var(--teal2); }
+
+  /* ── MAIN ── */
+  main {
+    position: relative;
+    z-index: 1;
+    padding: 2rem 2.5rem;
+    max-width: 1600px;
+    margin: 0 auto;
+  }
+
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ── SECTION TITLE ── */
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2rem;
+    letter-spacing: 0.06em;
+    color: var(--white);
+    margin-bottom: 0.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--teal), transparent);
+    margin-left: 0.5rem;
+  }
+
+  .section-subtitle {
+    font-size: 0.8rem;
+    color: var(--gray);
+    margin-bottom: 2rem;
+    letter-spacing: 0.08em;
+  }
+
+  /* ── KPI ROW ── */
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+
+  .kpi {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.25rem 1rem;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+    cursor: default;
+  }
+
+  .kpi:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+  }
+
+  .kpi::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px; height: 100%;
+    background: var(--kpi-color, var(--teal));
+    border-radius: 3px 0 0 3px;
+  }
+
+  .kpi-label {
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gray);
+    margin-bottom: 0.5rem;
+  }
+
+  .kpi-value {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--white);
+    line-height: 1;
+  }
+
+  .kpi-value.sm { font-size: 1.2rem; }
+
+  .kpi-change {
+    margin-top: 0.4rem;
+    font-size: 0.7rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+  }
+
+  .kpi-change.up   { color: var(--green); }
+  .kpi-change.down { color: var(--red); }
+  .kpi-change.warn { color: var(--yellow); }
+
+  /* ── GRID LAYOUTS ── */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 1.25rem; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.25rem; margin-bottom: 1.25rem; }
+  .grid-4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 1.25rem; margin-bottom: 1.25rem; }
+
+  @media(max-width: 900px) {
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    main { padding: 1rem; }
+    header { padding: 0 1rem; }
+  }
+
+  /* ── PANELS ── */
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.25rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .panel-title {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--teal2);
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .panel-title::before {
+    content: '';
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--teal2);
+    box-shadow: 0 0 8px var(--teal2);
+  }
+
+  canvas { max-height: 260px; }
+
+  /* ── RISK TABLE ── */
+  .risk-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.78rem;
+  }
+
+  .risk-table th {
+    background: var(--panel2);
+    color: var(--gray);
+    font-size: 0.62rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 10px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .risk-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+
+  .risk-table tr:last-child td { border-bottom: none; }
+  .risk-table tr:hover td { background: rgba(255,255,255,0.03); }
+
+  .risk-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 0.65rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+  }
+
+  .pill-green  { background: rgba(45,157,90,0.18);  color: #4ade80; border: 1px solid rgba(45,157,90,0.4); }
+  .pill-yellow { background: rgba(255,183,3,0.15);  color: #fbbf24; border: 1px solid rgba(255,183,3,0.4); }
+  .pill-red    { background: rgba(230,57,70,0.15);  color: #f87171; border: 1px solid rgba(230,57,70,0.4); }
+
+  /* ── GAO SECTION ── */
+  .gao-highlight {
+    background: linear-gradient(135deg, rgba(14,124,123,0.15) 0%, rgba(0,212,255,0.05) 100%);
+    border: 1px solid rgba(14,124,123,0.4);
+    border-radius: 14px;
+    padding: 1.5rem;
+    margin-bottom: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+  }
+
+  .gao-number {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 5rem;
+    color: var(--teal2);
+    line-height: 1;
+    text-shadow: 0 0 40px rgba(20,168,167,0.5);
+    flex-shrink: 0;
+  }
+
+  .gao-desc h3 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.3rem;
+    letter-spacing: 0.05em;
+    color: var(--white);
+    margin-bottom: 0.5rem;
+  }
+
+  .gao-desc p {
+    font-size: 0.82rem;
+    color: var(--gray);
+    line-height: 1.6;
+  }
+
+  .gao-bars {
+    margin-top: 0.75rem;
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .gao-bar-item {
+    flex: 1;
+    text-align: center;
+  }
+
+  .gao-bar-label {
+    font-size: 0.6rem;
+    color: var(--gray);
+    margin-bottom: 3px;
+  }
+
+  .gao-bar-val {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--teal2);
+  }
+
+  .gao-bar-bg {
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    margin-top: 4px;
+    overflow: hidden;
+  }
+
+  .gao-bar-fill {
+    height: 100%;
+    border-radius: 2px;
+    background: linear-gradient(90deg, var(--teal), var(--accent));
+    transition: width 1s ease;
+  }
+
+  /* ── PROJECTION TABLE ── */
+  .proj-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.78rem;
+  }
+
+  .proj-table th {
+    background: var(--panel2);
+    color: var(--gray);
+    font-size: 0.62rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 10px 12px;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .proj-table th:first-child { text-align: left; }
+
+  .proj-table td {
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--border);
+    text-align: center;
+  }
+
+  .proj-table td:first-child {
+    text-align: left;
+    font-weight: 600;
+    color: var(--white);
+  }
+
+  .proj-table .proj-col {
+    color: var(--accent);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+  }
+
+  .proj-table .real-col {
+    color: var(--gray);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+  }
+
+  .risk-note {
+    font-size: 0.68rem;
+    color: var(--yellow);
+    text-align: left;
+    padding: 4px 12px 9px;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    padding: 1.5rem 2.5rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.7rem;
+    color: var(--gray);
+    margin-top: 2rem;
+  }
+
+  footer a { color: var(--teal2); text-decoration: none; }
+  footer a:hover { color: var(--accent); }
+
+  /* ── ANIMATE ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .kpi, .panel, .gao-highlight {
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .kpi:nth-child(1) { animation-delay: 0.05s; }
+  .kpi:nth-child(2) { animation-delay: 0.10s; }
+  .kpi:nth-child(3) { animation-delay: 0.15s; }
+  .kpi:nth-child(4) { animation-delay: 0.20s; }
+  .kpi:nth-child(5) { animation-delay: 0.25s; }
+  .kpi:nth-child(6) { animation-delay: 0.30s; }
+
+  /* ── WATERMARK ── */
+  .watermark {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    font-size: 0.6rem;
+    color: rgba(255,255,255,0.08);
+    font-family: 'Bebas Neue', sans-serif;
+    letter-spacing: 0.15em;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--navy); }
+  ::-webkit-scrollbar-thumb { background: var(--panel2); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo-block">
+    <div class="logo-icon">GN</div>
+    <div class="logo-text">
+      <h1>GRUPO NUTRESA S.A.</h1>
+      <p>Dashboard Financiero Interactivo · 2017 – 2021</p>
+    </div>
+  </div>
+  <div class="header-meta">
+    <span class="badge">IFRS · COP$MM</span>
+    <span class="badge gold">Análisis Fase 3</span>
+    <a class="source-link" href="https://gruponutresa.com/mapa-de-inversionistas/kit/" target="_blank">↗ Investor Kit</a>
+    <a class="source-link" href="https://gruponutresa.com/mapa-de-inversionistas/resultados-trimestrales/?yr=2022&tr=3" target="_blank">↗ Q3-2022</a>
+  </div>
+</header>
+
+<!-- NAV -->
+<nav>
+  <div class="tab active" onclick="showPage('overview')">📊 Resumen</div>
+  <div class="tab" onclick="showPage('pnl')">📈 P&L</div>
+  <div class="tab" onclick="showPage('balance')">⚖️ Balance</div>
+  <div class="tab" onclick="showPage('leverage')">⚙️ Apalancamiento</div>
+  <div class="tab" onclick="showPage('risk')">🛡️ Riesgo</div>
+  <div class="tab" onclick="showPage('projection')">🔮 Proyección</div>
+</nav>
+
+<main>
+
+<!-- ═══════════════ PAGE 1: OVERVIEW ═══════════════ -->
+<div class="page active" id="page-overview">
+  <div class="section-title">📊 Resumen Ejecutivo</div>
+  <p class="section-subtitle">CIFRAS CONSOLIDADAS AL 31 DE DICIEMBRE 2021 · VALORES EN COP$MM</p>
+
+  <div class="kpi-row">
+    <div class="kpi" style="--kpi-color: var(--teal2)">
+      <div class="kpi-label">Ingresos 2021</div>
+      <div class="kpi-value sm">$12.738B</div>
+      <div class="kpi-change up">▲ +14.5% vs 2020</div>
+    </div>
+    <div class="kpi" style="--kpi-color: var(--green)">
+      <div class="kpi-label">EBITDA 2021</div>
+      <div class="kpi-value sm">$1.532B</div>
+      <div class="kpi-change up">▲ +6.2% vs 2020</div>
+    </div>
+    <div class="kpi" style="--kpi-color: var(--gold)">
+      <div class="kpi-label">Utilidad Neta 2021</div>
+      <div class="kpi-value sm">$693B</div>
+      <div class="kpi-change up">▲ +18.7% vs 2020</div>
+    </div>
+    <div class="kpi" style="--kpi-color: var(--accent)">
+      <div class="kpi-label">Total Activos</div>
+      <div class="kpi-value sm">$16.956B</div>
+      <div class="kpi-change up">▲ +9.1% vs 2020</div>
+    </div>
+    <div class="kpi" style="--kpi-color: var(--yellow)">
+      <div class="kpi-label">GAO Promedio</div>
+      <div class="kpi-value">1.24x</div>
+      <div class="kpi-change warn">⚠ Moderado</div>
+    </div>
+    <div class="kpi" style="--kpi-color: var(--red)">
+      <div class="kpi-label">Endeudamiento</div>
+      <div class="kpi-value">46.7%</div>
+      <div class="kpi-change warn">⚠ Monitorear</div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="panel">
+      <div class="panel-title">Evolución de Ingresos vs Utilidad Neta</div>
+      <canvas id="chartOverview1"></canvas>
+    </div>
+    <div class="panel">
+      <div class="panel-title">Composición P&L 2021 — Waterfall</div>
+      <canvas id="chartOverview2"></canvas>
+    </div>
+  </div>
+
+  <div class="grid-3">
+    <div class="panel">
+      <div class="panel-title">Estructura Financiera 2021</div>
+      <canvas id="chartPie1"></canvas>
+    </div>
+    <div class="panel">
+      <div class="panel-title">Márgenes Clave (%)</div>
+      <canvas id="chartMargins"></canvas>
+    </div>
+    <div class="panel">
+      <div class="panel-title">Flujo de Caja Libre (FCL)</div>
+      <canvas id="chartFCL"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ PAGE 2: P&L ═══════════════ -->
+<div class="page" id="page-pnl">
+  <div class="section-title">📈 Estado de Resultados</div>
+  <p class="section-subtitle">ANÁLISIS VERTICAL Y HORIZONTAL 2017–2021</p>
+
+  <div class="kpi-row">
+    <div class="kpi" style="--kpi-color:var(--teal2)"><div class="kpi-label">Margen Bruto 2021</div><div class="kpi-value">40.3%</div><div class="kpi-change up">▲ vs 42.8% bench</div></div>
+    <div class="kpi" style="--kpi-color:var(--gold)"><div class="kpi-label">Margen Operativo</div><div class="kpi-value">8.7%</div><div class="kpi-change warn">⚠ Gastos altos</div></div>
+    <div class="kpi" style="--kpi-color:var(--green)"><div class="kpi-label">Margen EBITDA</div><div class="kpi-value">12.0%</div><div class="kpi-change up">▲ Sólido</div></div>
+    <div class="kpi" style="--kpi-color:var(--accent)"><div class="kpi-label">Margen Neto</div><div class="kpi-value">5.4%</div><div class="kpi-change warn">⚠ Estrecho</div></div>
+    <div class="kpi" style="--kpi-color:var(--red)"><div class="kpi-label">Costos / Ingresos</div><div class="kpi-value">59.7%</div><div class="kpi-change down">▼ Presión MP</div></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="panel">
+      <div class="panel-title">Cascada de Resultados — Tendencia 5 años</div>
+      <canvas id="chartPNLTrend"></canvas>
+    </div>
+    <div class="panel">
+      <div class="panel-title">Análisis Vertical P&L 2021 (% sobre Ingresos)</div>
+      <canvas id="chartVertical"></canvas>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="panel-title">Crecimiento Anual por Línea — Análisis Horizontal (%)</div>
+    <canvas id="chartHorizontal"></canvas>
+  </div>
+</div>
+
+<!-- ═══════════════ PAGE 3: BALANCE ═══════════════ -->
+<div class="page" id="page-balance">
+  <div class="section-title">⚖️ Balance General</div>
+  <p class="section-subtitle">ESTRUCTURA PATRIMONIAL Y DE ENDEUDAMIENTO 2017–2021</p>
+
+  <div class="kpi-row">
+    <div class="kpi" style="--kpi-color:var(--teal2)"><div class="kpi-label">Razón Corriente</div><div class="kpi-value">1.75x</div><div class="kpi-change up">▲ Adecuada</div></div>
+    <div class="kpi" style="--kpi-color:var(--green)"><div class="kpi-label">Prueba Ácida</div><div class="kpi-value">1.09x</div><div class="kpi-change up">▲ Saludable</div></div>
+    <div class="kpi" style="--kpi-color:var(--gold)"><div class="kpi-label">Capital de Trabajo</div><div class="kpi-value sm">$1.967B</div><div class="kpi-change up">▲ Positivo</div></div>
+    <div class="kpi" style="--kpi-color:var(--yellow)"><div class="kpi-label">Endeudamiento Ext</div><div class="kpi-value">46.7%</div><div class="kpi-change warn">⚠ Moderado</div></div>
+    <div class="kpi" style="--kpi-color:var(--accent)"><div class="kpi-label">Endeudamiento Int</div><div class="kpi-value">53.3%</div><div class="kpi-change up">▲ Solvente</div></div>
+    <div class="kpi" style="--kpi-color:var(--red)"><div class="kpi-label">Apal. Financiero</div><div class="kpi-value">0.88x</div><div class="kpi-change up">▲ Controlado</div></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="panel">
+      <div class="panel-title">Activo · Pasivo · Patrimonio (2017-2021)</div>
+      <canvas id="chartBalance"></canvas>
+    </div>
+    <div class="panel">
+      <div class="panel-title">Evolución del Endeudamiento (%)</div>
+      <canvas id="chartDebt"></canvas>
+    </div>
+  </div>
+  <div class="grid-2">
+    <div class="panel">
+      <div class="panel-title">Composición Activos 2021</div>
+      <canvas id="chartAssets"></canvas>
+    </div>
+    <div class="panel">
+      <div class="panel-title">Liquidez — Ratios Históricos</div>
+      <canvas id="chartLiquidity"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ PAGE 4: APALANCAMIENTO ═══════════════ -->
+<div class="page" id="page-leverage">
+  <div class="section-title">⚙️ Apalancamiento Operativo</div>
+  <p class="section-subtitle">GRADO DE APALANCAMIENTO OPERATIVO (GAO) · ANÁLISIS DE PALANCA</p>
+
+  <div class="gao-highlight">
+    <div class="gao-number">1.24x</div>
+    <div class="gao-desc">
+      <h3>Grado de Apalancamiento Operativo Promedio (2017-2021)</h3>
+      <p>Por cada <strong>1% de aumento en ingresos</strong>, la utilidad operativa (UAII) crece <strong>~1.24%</strong>. Esto refleja un apalancamiento MODERADO, coherente con la estructura manufacturera de Nutresa: alta base de activos fijos (PP&amp;E ~$3.68B) que generan costos fijos significativos (depreciación/amortización ~$427B en 2021) como palanca operativa.</p>
+      <div class="gao-bars">
+        <div class="gao-bar-item">
+          <div class="gao-bar-label">2017-18</div>
+          <div class="gao-bar-val">2.62x</div>
+          <div class="gao-bar-bg"><div class="gao-bar-fill" style="width:87%"></div></div>
+        </div>
+        <div class="gao-bar-item">
+          <div class="gao-bar-label">2018-19</div>
+          <div class="gao-bar-val">1.24x</div>
+          <div class="gao-bar-bg"><div class="gao-bar-fill" style="width:41%"></div></div>
+        </div>
+        <div class="gao-bar-item">
+          <div class="gao-bar-label">2019-20</div>
+          <div class="gao-bar-val">0.53x</div>
+          <div class="gao-bar-bg"><div class="gao-bar-fill" style="width:18%"></div></div>
+        </div>
+        <div class="gao-bar-item">
+          <div class="gao-bar-label">2020-21</div>
+          <div class="gao-bar-val">0.58x</div>
+          <div class="gao-bar-bg"><div class="gao-bar-fill" style="width:19%"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="panel">
+      <div class="panel-title">GAO por Período</div>
+      <canvas id="chartGAO"></canvas>
+    </div>
+    <div class="panel">
+      <div class="panel-title">Δ% Ingresos vs Δ% UAII</div>
+      <canvas id="chartGAODelta"></canvas>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="panel">
+      <div class="panel-title">Evolución EBITDA vs Utilidad Operativa</div>
+      <canvas id="chartEBITDA"></canvas>
+    </div>
+    <div class="panel">
+      <div class="panel-title">Estructura de Costos — Conversión a Costos Fijos</div>
+      <canvas id="chartCosts"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ PAGE 5: RIESGO ═══════════════ -->
+<div class="page" id="page-risk">
+  <div class="section-title">🛡️ Gestión del Riesgo Financiero</div>
+  <p class="section-subtitle">MAPA DE RIESGOS CONSOLIDADO · EVALUACIÓN 2021</p>
+
+  <div class="kpi-row">
+    <div class="kpi" style="--kpi-color:var(--green)"><div class="kpi-label">Riesgo Liquidez</div><div class="kpi-value sm">🟢 BAJO</div></div>
+    <div class="kpi" style="--kpi-color:var(--yellow)"><div class="kpi-label">Riesgo Deuda</div><div class="kpi-value sm">🟡 MODERADO</div></div>
+    <div class="kpi" style="--kpi-color:var(--yellow)"><div class="kpi-label">Riesgo Operativo</div><div class="kpi-value sm">🟡 MODERADO</div></div>
+    <div class="kpi" style="--kpi-color:var(--red)"><div class="kpi-label">Riesgo Materias P.</div><div class="kpi-value sm">🔴 ALTO</div></div>
+    <div class="kpi" style="--kpi-color:var(--yellow)"><div class="kpi-label">Riesgo Cambiario</div><div class="kpi-value sm">🟡 MODERADO</div></div>
+  </div>
+
+  <div class="panel" style="margin-bottom:1.25rem">
+    <div class="panel-title">Mapa Consolidado de Riesgos Financieros</div>
+    <table class="risk-table">
+      <thead>
+        <tr>
+          <th>Tipo de Riesgo</th>
+          <th>Nivel 2021</th>
+          <th>Descripción</th>
+          <th>Impacto</th>
+          <th>Probabilidad</th>
+          <th>Acción Mitigante</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Liquidez</strong></td>
+          <td><span class="risk-pill pill-green">🟢 BAJO</span></td>
+          <td>RC 1.75x · Capital trabajo $1.97B · Prueba ácida 1.09x</td>
+          <td><span class="risk-pill pill-green">BAJO</span></td>
+          <td><span class="risk-pill pill-green">BAJA</span></td>
+          <td>Mantener líneas de crédito rotativas</td>
+        </tr>
+        <tr>
+          <td><strong>Endeudamiento</strong></td>
+          <td><span class="risk-pill pill-yellow">🟡 MODERADO</span></td>
+          <td>Deuda total 46.7% activos · Oblig. financieras $3.34B</td>
+          <td><span class="risk-pill pill-yellow">MEDIO</span></td>
+          <td><span class="risk-pill pill-yellow">MEDIA</span></td>
+          <td>Refinanciación estratégica LP</td>
+        </tr>
+        <tr>
+          <td><strong>Apalancamiento Op. (GAO)</strong></td>
+          <td><span class="risk-pill pill-yellow">🟡 MODERADO</span></td>
+          <td>GAO 1.24x promedio · Alta fijeza de costos manufactureros</td>
+          <td><span class="risk-pill pill-red">ALTO</span></td>
+          <td><span class="risk-pill pill-yellow">MEDIA</span></td>
+          <td>Optimizar estructura de costos fijos</td>
+        </tr>
+        <tr>
+          <td><strong>Cambiario</strong></td>
+          <td><span class="risk-pill pill-yellow">🟡 MODERADO</span></td>
+          <td>Ops en 14 países · Diferencia en cambio volátil 2017-2021</td>
+          <td><span class="risk-pill pill-yellow">MEDIO</span></td>
+          <td><span class="risk-pill pill-red">ALTA</span></td>
+          <td>Hedging natural + derivados de cobertura</td>
+        </tr>
+        <tr>
+          <td><strong>Flujo de Caja</strong></td>
+          <td><span class="risk-pill pill-yellow">🟡 MODERADO</span></td>
+          <td>FCL negativo 2018 (-$94B) y 2021 (-$128B) · CAPEX alto</td>
+          <td><span class="risk-pill pill-red">ALTO</span></td>
+          <td><span class="risk-pill pill-yellow">MEDIA</span></td>
+          <td>Optimizar CAPEX y ciclo de capital trabajo</td>
+        </tr>
+        <tr>
+          <td><strong>Rentabilidad</strong></td>
+          <td><span class="risk-pill pill-green">🟢 BAJO</span></td>
+          <td>ROE 7.7% · Margen neto 5.4% · Tendencia creciente 2017-21</td>
+          <td><span class="risk-pill pill-green">BAJO</span></td>
+          <td><span class="risk-pill pill-green">BAJA</span></td>
+          <td>Control de gastos de venta y administración</td>
+        </tr>
+        <tr>
+          <td><strong>Concentración</strong></td>
+          <td><span class="risk-pill pill-yellow">🟡 MODERADO</span></td>
+          <td>Alta dependencia del mercado colombiano y segmento cárnico</td>
+          <td><span class="risk-pill pill-yellow">MEDIO</span></td>
+          <td><span class="risk-pill pill-yellow">MEDIA</span></td>
+          <td>Diversificación geográfica y portafolio</td>
+        </tr>
+        <tr>
+          <td><strong>Tasas de Interés</strong></td>
+          <td><span class="risk-pill pill-yellow">🟡 MODERADO</span></td>
+          <td>Deuda financiera $3.34B expuesta a variaciones DTF/IBR</td>
+          <td><span class="risk-pill pill-yellow">MEDIO</span></td>
+          <td><span class="risk-pill pill-red">ALTA</span></td>
+          <td>Porción fija de deuda + swaps de tasas</td>
+        </tr>
+        <tr>
+          <td><strong>🔴 Materias Primas</strong></td>
+          <td><span class="risk-pill pill-red">🔴 ALTO</span></td>
+          <td>Costos ventas = 59.7% ingresos · Altamente sensible a inflación MP</td>
+          <td><span class="risk-pill pill-red">ALTO</span></td>
+          <td><span class="risk-pill pill-red">ALTA</span></td>
+          <td>Contratos forward + integración vertical</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="grid-2">
+    <div class="panel">
+      <div class="panel-title">Radar de Exposición al Riesgo</div>
+      <canvas id="chartRadar"></canvas>
+    </div>
+    <div class="panel">
+      <div class="panel-title">ROA · ROE · Margen Neto — Evolución</div>
+      <canvas id="chartROE"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ PAGE 6: PROYECCIÓN ═══════════════ -->
+<div class="page" id="page-projection">
+  <div class="section-title">🔮 Proyección 2022E – 2024E</div>
+  <p class="section-subtitle">BASADO EN ANÁLISIS HORIZONTAL/VERTICAL + CAGR HISTÓRICO · CIFRAS EN COP$MM</p>
+
+  <div class="kpi-row">
+    <div class="kpi" style="--kpi-color:var(--accent)"><div class="kpi-label">Ingresos 2022E</div><div class="kpi-value sm">$14.012B</div><div class="kpi-change up">▲ CAGR ~10%</div></div>
+    <div class="kpi" style="--kpi-color:var(--teal2)"><div class="kpi-label">EBITDA 2022E</div><div class="kpi-value sm">$1.686B</div><div class="kpi-change up">▲ Mejora marginal</div></div>
+    <div class="kpi" style="--kpi-color:var(--gold)"><div class="kpi-label">Margen Op. 2022E</div><div class="kpi-value">9.0%</div><div class="kpi-change up">▲ +0.3pp</div></div>
+    <div class="kpi" style="--kpi-color:var(--green)"><div class="kpi-label">ROE 2024E</div><div class="kpi-value">9.3%</div><div class="kpi-change up">▲ vs 7.7% actual</div></div>
+    <div class="kpi" style="--kpi-color:var(--red)"><div class="kpi-label">⚠ Punto de Riesgo</div><div class="kpi-value sm">MP+Inflación</div><div class="kpi-change down">▼ Presión costos</div></div>
+  </div>
+
+  <div class="panel" style="margin-bottom:1.25rem">
+    <div class="panel-title">Tabla de Proyección con Puntos de Riesgo</div>
+    <table class="proj-table">
+      <thead>
+        <tr>
+          <th>Indicador</th>
+          <th>2021 Real</th>
+          <th>2022E</th>
+          <th>2023E</th>
+          <th>2024E</th>
+          <th>Método</th>
+          <th>⚠ Punto de Riesgo</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Ingresos (COP$MM)</td>
+          <td class="real-col">12,738,271</td>
+          <td class="proj-col">14,012,098</td>
+          <td class="proj-col">15,413,308</td>
+          <td class="proj-col">16,954,639</td>
+          <td>CAGR 10%</td>
+          <td class="risk-note">Desaceleración por inflación y competencia</td>
+        </tr>
+        <tr>
+          <td>Margen Operativo</td>
+          <td class="real-col">8.7%</td>
+          <td class="proj-col">9.0%</td>
+          <td class="proj-col">9.2%</td>
+          <td class="proj-col">9.5%</td>
+          <td>Mejora gradual</td>
+          <td class="risk-note">GAO puede comprimir margen si caen ventas</td>
+        </tr>
+        <tr>
+          <td>Endeudamiento Total</td>
+          <td class="real-col">46.7%</td>
+          <td class="proj-col">47.5%</td>
+          <td class="proj-col">48.0%</td>
+          <td class="proj-col">47.0%</td>
+          <td>Estable</td>
+          <td class="risk-note">Superar 55% activa restricciones financieras</td>
+        </tr>
+        <tr>
+          <td>Razón Corriente</td>
+          <td class="real-col">1.75x</td>
+          <td class="proj-col">1.80x</td>
+          <td class="proj-col">1.85x</td>
+          <td class="proj-col">1.90x</td>
+          <td>Mejora moderada</td>
+          <td class="risk-note">Caer bajo 1.5x genera presión de liquidez</td>
+        </tr>
+        <tr>
+          <td>EBITDA (COP$MM)</td>
+          <td class="real-col">1,532,391</td>
+          <td class="proj-col">1,685,630</td>
+          <td class="proj-col">1,854,193</td>
+          <td class="proj-col">2,039,612</td>
+          <td>CAGR 10%</td>
+          <td class="risk-note">Presión por costos energéticos y logísticos</td>
+        </tr>
+        <tr>
+          <td>ROE</td>
+          <td class="real-col">7.7%</td>
+          <td class="proj-col">8.2%</td>
+          <td class="proj-col">8.8%</td>
+          <td class="proj-col">9.3%</td>
+          <td>Mejora gradual</td>
+          <td class="risk-note">ROE &lt; 8% deteriora atractivo inversionistas</td>
+        </tr>
+        <tr>
+          <td>FCL (COP$MM)</td>
+          <td class="real-col">(127,880)</td>
+          <td class="proj-col">150,000</td>
+          <td class="proj-col">280,000</td>
+          <td class="proj-col">420,000</td>
+          <td>Recuperación</td>
+          <td class="risk-note">CAPEX creciente puede mantener FCL negativo</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="grid-2">
+    <div class="panel">
+      <div class="panel-title">Proyección Ingresos & EBITDA (2017–2024E)</div>
+      <canvas id="chartProjRev"></canvas>
+    </div>
+    <div class="panel">
+      <div class="panel-title">Proyección ROE & Margen Operativo</div>
+      <canvas id="chartProjROE"></canvas>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<footer>
+  <strong>Grupo Nutresa S.A.</strong> · Dashboard Financiero Fase 3 · Cifras 2017–2021 en COP$MM (IFRS) ·
+  <a href="https://gruponutresa.com/mapa-de-inversionistas/kit/" target="_blank">Investor Kit</a> ·
+  <a href="https://gruponutresa.com/mapa-de-inversionistas/resultados-trimestrales/?yr=2022&tr=3" target="_blank">Resultados Q3-2022</a> ·
+  Las proyecciones son estimaciones basadas en tendencias históricas y no constituyen asesoría de inversión.
+</footer>
+
+<div class="watermark">NUTRESA · ANÁLISIS FINANCIERO · FASE 3</div>
+
+<script>
+// ── THEME ────────────────────────────────────────────────────────────
+Chart.defaults.color = '#8899AA';
+Chart.defaults.borderColor = 'rgba(255,255,255,0.06)';
+Chart.defaults.font.family = "'DM Sans', sans-serif";
+
+const C = {
+  teal:   '#14A8A7', teal2: '#0E7C7B',
+  gold:   '#F4A261', gold2: '#E76F51',
+  accent: '#00D4FF', green: '#2D9D5A',
+  red:    '#E63946', yellow:'#FFB703',
+  gray:   '#8899AA', white: '#F0F4F8',
+  navy:   '#0D1B2A',
+};
+
+const YEARS = ['2017','2018','2019','2020','2021'];
+
+// ── TAB NAVIGATION ───────────────────────────────────────────────────
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  event.target.classList.add('active');
+  // Init charts lazily
+  setTimeout(() => initCharts(id), 50);
+}
+
+const initialized = {};
+
+function initCharts(page) {
+  if (initialized[page]) return;
+  initialized[page] = true;
+  if (page === 'overview') initOverview();
+  if (page === 'pnl')      initPNL();
+  if (page === 'balance')  initBalance();
+  if (page === 'leverage') initLeverage();
+  if (page === 'risk')     initRisk();
+  if (page === 'projection') initProjection();
+}
+
+function makeChart(id, type, data, options = {}) {
+  const ctx = document.getElementById(id);
+  if (!ctx) return;
+  return new Chart(ctx, { type, data, options: {
+    responsive: true, maintainAspectRatio: true,
+    plugins: { legend: { labels: { color: C.gray, font: { size: 11 }, boxWidth: 12 } } },
+    ...options
+  }});
+}
+
+const ING  = [8695604, 9016066, 9958851, 11127541, 12738271];
+const UAII = [774525,  849296,  959621,  1019588,  1105297];
+const UNET = [424340,  508756,  513441,  583844,   693254];
+const EBIT = [1044179, 1126422, 1196130, 1443576,  1532391];
+const COST = [4855635, 4969218, 5565300, 6465128,  7610884];
+const MBRUT= [3839969, 4046848, 4393551, 4662413,  5127387];
+const ACOR = [2685577, 2821049, 3262962, 3861137,  4594765];
+const PCOR = [1954961, 2042730, 2347837, 2440660,  2628037];
+const INV  = [982816,  1109878, 1248128, 1379984,  1742562];
+const TACT = [14309477,13523697,15645241,15537881, 16956483];
+const TPAS = [5359296, 5188966, 6960377, 7280739,  7914370];
+const TPAT = [8950181, 8334731, 8684864, 8257142,  9042113];
+const FCL  = [211931, -94279,  160653,  443536,   -127880];
+const FCO  = [721224,  615470,  600403,  774022,   553529];
+const CAPEX= [239992,  227541,  280837,  267245,   369020];
+
+function pct(a, b) { return +(a/b*100).toFixed(1); }
+const gridOpts = { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: C.gray } };
+const noLegend = { plugins: { legend: { display: false } } };
+
+// ── OVERVIEW CHARTS ──────────────────────────────────────────────────
+function initOverview() {
+  makeChart('chartOverview1', 'bar', {
+    labels: YEARS,
+    datasets: [
+      { label:'Ingresos', data: ING, backgroundColor: 'rgba(20,168,167,0.6)', borderColor: C.teal, borderWidth: 1.5, yAxisID: 'y' },
+      { label:'Utilidad Neta', data: UNET, type: 'line', borderColor: C.gold, backgroundColor: 'rgba(244,162,97,0.15)', fill: true, tension: 0.4, pointRadius: 4, yAxisID: 'y' },
+    ]
+  }, { scales: { y: { ...gridOpts, ticks: { color: C.gray, callback: v => '$' + (v/1e6).toFixed(1) + 'B' } }, x: gridOpts } });
+
+  makeChart('chartOverview2', 'bar', {
+    labels: ['Ingresos','Costo Ventas','Ut. Bruta','G.Operativos','UAII','G.Financieros','Ut. Neta'],
+    datasets: [{ label:'COP$MM 2021', data: [12738271,-7610884,5127387,-4022090,1105297,-241076,693254],
+      backgroundColor: [C.teal,'rgba(230,57,70,0.6)',C.green,'rgba(230,57,70,0.6)',C.teal2,'rgba(230,57,70,0.6)',C.gold],
+      borderRadius: 4 }]
+  }, { indexAxis: 'y', ...noLegend, scales: { x: { ...gridOpts, ticks: { color:C.gray, callback: v => (v/1e6).toFixed(0)+'B' } }, y: { ...gridOpts } } });
+
+  makeChart('chartPie1', 'doughnut', {
+    labels: ['Activo Corriente','Activo No Corriente','Pasivo Corriente','Pasivo No Corriente','Patrimonio'],
+    datasets: [{ data: [4594765,12361718,2628037,5286333,9042113],
+      backgroundColor: [C.teal,'rgba(20,168,167,0.4)',C.red,'rgba(230,57,70,0.4)',C.gold],
+      borderWidth: 0, hoverOffset: 8 }]
+  }, { plugins: { legend: { position:'bottom', labels: { color:C.gray, font:{size:9}, boxWidth:10 } } }, cutout: '60%' });
+
+  makeChart('chartMargins', 'line', {
+    labels: YEARS,
+    datasets: [
+      { label:'Margen Bruto', data: YEARS.map((_,i) => pct(MBRUT[i],ING[i])), borderColor: C.teal, tension: 0.4, fill: false, pointRadius: 3 },
+      { label:'Margen EBITDA', data: YEARS.map((_,i) => pct(EBIT[i],ING[i])), borderColor: C.accent, tension: 0.4, fill: false, pointRadius: 3 },
+      { label:'Margen Operativo', data: YEARS.map((_,i) => pct(UAII[i],ING[i])), borderColor: C.gold, tension: 0.4, fill: false, pointRadius: 3 },
+      { label:'Margen Neto', data: YEARS.map((_,i) => pct(UNET[i],ING[i])), borderColor: C.green, tension: 0.4, fill: false, pointRadius: 3 },
+    ]
+  }, { scales: { y: { ...gridOpts, ticks: { color:C.gray, callback: v => v+'%' } }, x: gridOpts } });
+
+  makeChart('chartFCL', 'bar', {
+    labels: YEARS,
+    datasets: [
+      { label:'FCL', data: FCL, backgroundColor: FCL.map(v => v>=0 ? 'rgba(45,157,90,0.7)':'rgba(230,57,70,0.7)'), borderRadius: 4 },
+      { label:'FCO', data: FCO, type:'line', borderColor:C.teal, fill:false, tension:0.4, pointRadius:3 },
+    ]
+  }, { scales: { y: { ...gridOpts, ticks: { color:C.gray, callback: v => (v/1e3).toFixed(0)+'K' } }, x: gridOpts } });
+}
+
+// ── P&L CHARTS ──────────────────────────────────────────────────────
+function initPNL() {
+  makeChart('chartPNLTrend','line',{
+    labels: YEARS,
+    datasets:[
+      {label:'Ut. Bruta', data:MBRUT, borderColor:C.teal, fill:'origin', backgroundColor:'rgba(20,168,167,0.08)', tension:0.4, pointRadius:3},
+      {label:'UAII', data:UAII, borderColor:C.gold, fill:false, tension:0.4, pointRadius:3},
+      {label:'Ut. Neta', data:UNET, borderColor:C.green, fill:false, tension:0.4, pointRadius:3},
+      {label:'EBITDA', data:EBIT, borderColor:C.accent, fill:false, tension:0.4, pointRadius:3, borderDash:[4,2]},
+    ]
+  },{scales:{y:{...gridOpts,ticks:{color:C.gray,callback:v=>(v/1e6).toFixed(1)+'B'}},x:gridOpts}});
+
+  makeChart('chartVertical','bar',{
+    labels:['Costos Ventas','Ut. Bruta','G.Venta','G.Admin','G.Produc','UAII','G.Financ','Ut.Neta'],
+    datasets:[{label:'% Ingresos 2021', data:[59.7,40.3,25.8,4.3,1.8,8.7,1.9,5.4],
+      backgroundColor:[C.red,C.teal,C.red,C.red,C.red,C.teal2,C.red,C.green], borderRadius:4}]
+  },{indexAxis:'y',...noLegend,scales:{x:{...gridOpts,ticks:{color:C.gray,callback:v=>v+'%'}},y:{...gridOpts}}});
+
+  const growthIng  = YEARS.slice(1).map((_,i)=>+((ING[i+1]-ING[i])/ING[i]*100).toFixed(1));
+  const growthUAII = YEARS.slice(1).map((_,i)=>+((UAII[i+1]-UAII[i])/UAII[i]*100).toFixed(1));
+  const growthNet  = YEARS.slice(1).map((_,i)=>+((UNET[i+1]-UNET[i])/UNET[i]*100).toFixed(1));
+  makeChart('chartHorizontal','bar',{
+    labels:['2017→18','2018→19','2019→20','2020→21'],
+    datasets:[
+      {label:'Δ% Ingresos', data:growthIng, backgroundColor:'rgba(20,168,167,0.7)', borderRadius:4},
+      {label:'Δ% UAII', data:growthUAII, backgroundColor:'rgba(244,162,97,0.7)', borderRadius:4},
+      {label:'Δ% Ut.Neta', data:growthNet, backgroundColor:'rgba(45,157,90,0.7)', borderRadius:4},
+    ]
+  },{scales:{y:{...gridOpts,ticks:{color:C.gray,callback:v=>v+'%'}},x:gridOpts}});
+}
+
+// ── BALANCE CHARTS ─────────────────────────────────────────────────
+function initBalance() {
+  makeChart('chartBalance','bar',{
+    labels:YEARS,
+    datasets:[
+      {label:'Total Activos', data:TACT, backgroundColor:'rgba(20,168,167,0.6)', borderRadius:4},
+      {label:'Total Pasivos', data:TPAS, backgroundColor:'rgba(230,57,70,0.6)', borderRadius:4},
+      {label:'Patrimonio', data:TPAT, backgroundColor:'rgba(244,162,97,0.6)', borderRadius:4},
+    ]
+  },{scales:{y:{...gridOpts,ticks:{color:C.gray,callback:v=>(v/1e6).toFixed(0)+'B'}},x:gridOpts}});
+
+  makeChart('chartDebt','line',{
+    labels:YEARS,
+    datasets:[
+      {label:'Endeudamiento Ext (%)', data:YEARS.map((_,i)=>pct(TPAS[i],TACT[i])), borderColor:C.red, fill:false, tension:0.4, pointRadius:3},
+      {label:'Endeudamiento Int (%)', data:YEARS.map((_,i)=>pct(TPAT[i],TACT[i])), borderColor:C.green, fill:false, tension:0.4, pointRadius:3},
+    ]
+  },{scales:{y:{...gridOpts,min:40,max:70,ticks:{color:C.gray,callback:v=>v+'%'}},x:gridOpts}});
+
+  makeChart('chartAssets','doughnut',{
+    labels:['Efectivo','Cxc','Inventarios','Otros Corrientes','PP&E','Plusvalía','Intangibles','Otros NC'],
+    datasets:[{data:[862706,1382671,1742562,607436,3676931,2445723,1355126,2883328],
+      backgroundColor:[C.accent,C.teal,'rgba(20,168,167,0.5)',C.gray,C.gold2,C.gold,'rgba(244,162,97,0.5)','rgba(136,153,170,0.5)'],
+      borderWidth:0, hoverOffset:6}]
+  },{plugins:{legend:{position:'right',labels:{color:C.gray,font:{size:9},boxWidth:10}}},cutout:'55%'});
+
+  const RC = YEARS.map((_,i)=>+(ACOR[i]/PCOR[i]).toFixed(2));
+  const PA = YEARS.map((_,i)=>+((ACOR[i]-INV[i])/PCOR[i]).toFixed(2));
+  makeChart('chartLiquidity','line',{
+    labels:YEARS,
+    datasets:[
+      {label:'Razón Corriente', data:RC, borderColor:C.teal, fill:false, tension:0.4, pointRadius:4},
+      {label:'Prueba Ácida', data:PA, borderColor:C.gold, fill:false, tension:0.4, pointRadius:4, borderDash:[4,2]},
+    ]
+  },{scales:{y:{...gridOpts,min:0.5,ticks:{color:C.gray,callback:v=>v+'x'}},x:gridOpts}});
+}
+
+// ── LEVERAGE CHARTS ─────────────────────────────────────────────────
+function initLeverage() {
+  makeChart('chartGAO','bar',{
+    labels:['2017-18','2018-19','2019-20','2020-21'],
+    datasets:[{label:'GAO', data:[2.62,1.24,0.53,0.58],
+      backgroundColor:['rgba(230,57,70,0.7)','rgba(255,183,3,0.7)','rgba(45,157,90,0.7)','rgba(45,157,90,0.7)'],
+      borderRadius:6}]
+  },{...noLegend,scales:{y:{...gridOpts,ticks:{color:C.gray,callback:v=>v+'x'}},x:gridOpts},
+    plugins:{annotation:{annotations:{line1:{type:'line',yMin:1,yMax:1,borderColor:'rgba(255,255,255,0.3)',borderWidth:1,borderDash:[4,2]}}}}});
+
+  const dIng  = ['2017-18','2018-19','2019-20','2020-21'].map((_,i)=>+((ING[i+1]-ING[i])/ING[i]*100).toFixed(1));
+  const dUAII = ['2017-18','2018-19','2019-20','2020-21'].map((_,i)=>+((UAII[i+1]-UAII[i])/UAII[i]*100).toFixed(1));
+  makeChart('chartGAODelta','line',{
+    labels:['2017-18','2018-19','2019-20','2020-21'],
+    datasets:[
+      {label:'Δ% Ingresos', data:dIng, borderColor:C.teal, fill:false, tension:0.4, pointRadius:5},
+      {label:'Δ% UAII', data:dUAII, borderColor:C.gold, fill:false, tension:0.4, pointRadius:5},
+    ]
+  },{scales:{y:{...gridOpts,ticks:{color:C.gray,callback:v=>v+'%'}},x:gridOpts}});
+
+  makeChart('chartEBITDA','line',{
+    labels:YEARS,
+    datasets:[
+      {label:'EBITDA', data:EBIT, borderColor:C.accent, fill:'origin', backgroundColor:'rgba(0,212,255,0.08)', tension:0.4, pointRadius:4},
+      {label:'UAII (Ut. Operativa)', data:UAII, borderColor:C.gold, fill:false, tension:0.4, pointRadius:4},
+    ]
+  },{scales:{y:{...gridOpts,ticks:{color:C.gray,callback:v=>(v/1e3).toFixed(0)+'K'}},x:gridOpts}});
+
+  makeChart('chartCosts','bar',{
+    labels:YEARS,
+    datasets:[
+      {label:'Costos Variables (Ventas)', data:COST, backgroundColor:'rgba(230,57,70,0.6)', borderRadius:4, stack:'a'},
+      {label:'G.Producción (Semi-fijo)', data:[139088,146966,162851,208969,230055], backgroundColor:'rgba(255,183,3,0.6)', borderRadius:4, stack:'a'},
+      {label:'G.Admin (Fijo)', data:[399846,406057,467302,483735,547290], backgroundColor:'rgba(14,124,123,0.6)', borderRadius:4, stack:'a'},
+      {label:'G.Venta (Mixto)', data:[2551874,2651071,2829943,2962563,3281883], backgroundColor:'rgba(0,212,255,0.4)', borderRadius:4, stack:'a'},
+    ]
+  },{scales:{y:{...gridOpts,stacked:true,ticks:{color:C.gray,callback:v=>(v/1e6).toFixed(0)+'B'}},x:{...gridOpts,stacked:true}}});
+}
+
+// ── RISK CHARTS ─────────────────────────────────────────────────────
+function initRisk() {
+  makeChart('chartRadar','radar',{
+    labels:['Liquidez','Endeudamiento','Apal. Operativo','Cambiario','Flujo Caja','Rentabilidad','Concentración','Tasas Interés','Materias Primas'],
+    datasets:[{label:'Nivel de Riesgo 2021', data:[2,5,5,6,6,3,5,6,8],
+      backgroundColor:'rgba(20,168,167,0.2)', borderColor:C.teal, pointBackgroundColor:C.teal, pointRadius:4}]
+  },{scales:{r:{grid:{color:'rgba(255,255,255,0.08)'},pointLabels:{color:C.gray,font:{size:9}},ticks:{display:false},min:0,max:10}}});
+
+  const ROE_v = YEARS.map((_,i)=>pct(UNET[i],TPAT[i]));
+  const ROA_v = YEARS.map((_,i)=>pct(UNET[i],TACT[i]));
+  const MN_v  = YEARS.map((_,i)=>pct(UNET[i],ING[i]));
+  makeChart('chartROE','line',{
+    labels:YEARS,
+    datasets:[
+      {label:'ROE (%)', data:ROE_v, borderColor:C.gold, fill:false, tension:0.4, pointRadius:4},
+      {label:'ROA (%)', data:ROA_v, borderColor:C.teal, fill:false, tension:0.4, pointRadius:4},
+      {label:'Margen Neto (%)', data:MN_v, borderColor:C.green, fill:false, tension:0.4, pointRadius:4},
+    ]
+  },{scales:{y:{...gridOpts,ticks:{color:C.gray,callback:v=>v+'%'}},x:gridOpts}});
+}
+
+// ── PROJECTION CHARTS ───────────────────────────────────────────────
+function initProjection() {
+  const allYears = ['2017','2018','2019','2020','2021','2022E','2023E','2024E'];
+  const ingProy  = [...ING, 14012098, 15413308, 16954639];
+  const ebitProy = [...EBIT, 1685630, 1854193, 2039612];
+  makeChart('chartProjRev','line',{
+    labels:allYears,
+    datasets:[
+      {label:'Ingresos', data:ingProy, borderColor:C.teal,
+        segment:{borderDash:ctx=>ctx.p0DataIndex>=4?[5,3]:[]},
+        fill:'origin', backgroundColor:'rgba(20,168,167,0.06)', tension:0.4, pointRadius:4},
+      {label:'EBITDA', data:ebitProy, borderColor:C.accent,
+        segment:{borderDash:ctx=>ctx.p0DataIndex>=4?[5,3]:[]},
+        fill:false, tension:0.4, pointRadius:4},
+    ]
+  },{scales:{y:{...gridOpts,ticks:{color:C.gray,callback:v=>(v/1e6).toFixed(1)+'B'}},x:gridOpts},
+    plugins:{legend:{labels:{color:C.gray,boxWidth:12}}}});
+
+  const allY2 = ['2021','2022E','2023E','2024E'];
+  makeChart('chartProjROE','line',{
+    labels:allY2,
+    datasets:[
+      {label:'ROE (%)', data:[7.7,8.2,8.8,9.3], borderColor:C.gold, fill:false, tension:0.4, pointRadius:5, borderDash:[5,3]},
+      {label:'Margen Operativo (%)', data:[8.7,9.0,9.2,9.5], borderColor:C.teal, fill:false, tension:0.4, pointRadius:5, borderDash:[5,3]},
+      {label:'Margen Neto (%)', data:[5.4,5.8,6.1,6.4], borderColor:C.green, fill:false, tension:0.4, pointRadius:5, borderDash:[5,3]},
+    ]
+  },{scales:{y:{...gridOpts,ticks:{color:C.gray,callback:v=>v+'%'}},x:gridOpts}});
+}
+
+// Init first page on load
+window.addEventListener('load', () => initCharts('overview'));
+</script>
+</body>
+</html>
